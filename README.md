@@ -1,5 +1,9 @@
 # Sample Superstore — Sales & Profitability Analytics
 
+## Pipeline do Projeto
+
+![Pipeline do Projeto](images/pipeline.png)
+
 Projeto de Business Intelligence e Análise de Dados desenvolvido para investigar o desempenho comercial e a rentabilidade de uma operação varejista, transformando dados transacionais em informações para apoiar a tomada de decisão.
 
 ## Objetivo do projeto
