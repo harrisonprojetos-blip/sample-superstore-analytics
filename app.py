@@ -10,10 +10,35 @@ st.set_page_config(
     layout="wide"
 )
 
-# CARREGAMENTO DOS DADOS
+# CARREGAMENTO E TRATAMENTO DOS DADOS
 @st.cache_data
 def carregar_dados():
-    df = pd.read_csv("data/sample_superstore.csv")
+    df = pd.read_csv(
+        "data/sample_superstore.csv",
+        sep=";",
+        encoding="utf-8"
+    )
+
+    # Padronizacao dos nomes das colunas
+    df.columns = (
+        df.columns
+        .str.strip()
+        .str.lower()
+        .str.replace("-", "_", regex=False)
+        .str.replace(" ", "_", regex=False)
+    )
+
+    # Conversao dos campos de data
+    df["order_date"] = pd.to_datetime(
+        df["order_date"],
+        errors="coerce"
+    )
+
+    df["ship_date"] = pd.to_datetime(
+        df["ship_date"],
+        errors="coerce"
+    )
+
     return df
 
 df = carregar_dados()
