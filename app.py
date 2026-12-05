@@ -21,7 +21,6 @@ def carregar_dados():
         encoding="utf-8"
     )
 
-    # PADRONIZACAO DOS NOMES DAS COLUNAS
     df.columns = (
         df.columns
         .str.strip()
@@ -30,14 +29,9 @@ def carregar_dados():
         .str.replace(" ", "_", regex=False)
     )
 
-    # CONVERSAO DOS CAMPOS NUMERICOS
     colunas_numericas = [
-        "row_id",
-        "postal_code",
-        "sales",
-        "quantity",
-        "discount",
-        "profit"
+        "row_id", "postal_code", "sales",
+        "quantity", "discount", "profit"
     ]
 
     for coluna in colunas_numericas:
@@ -47,7 +41,6 @@ def carregar_dados():
                 errors="coerce"
             )
 
-    # CONVERSAO DOS CAMPOS DE DATA
     df["order_date"] = pd.to_datetime(
         df["order_date"],
         dayfirst=True,
@@ -69,25 +62,113 @@ df = carregar_dados()
 st.title("Sample Superstore Analytics")
 st.caption("Interactive Business Intelligence Dashboard")
 
-# INDICADORES INICIAIS
-st.write("### Dataset Overview")
+# INDICADORES
+st.write("### Overview")
 
-col1, col2, col3 = st.columns(3)
+col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.metric(
-        "Total Records",
-        f"{len(df):,}"
-    )
+    st.metric("Total Records", f"{len(df):,}")
 
 with col2:
-    st.metric(
-        "Total Sales",
-        f"${df['sales'].sum():,.2f}"
-    )
+    st.metric("Total Sales", f"${df['sales'].sum():,.2f}")
 
 with col3:
-    st.metric(
-        "Total Profit",
-        f"${df['profit'].sum():,.2f}"
+    st.metric("Total Profit", f"${df['profit'].sum():,.2f}")
+
+with col4:
+    margem = df["profit"].sum() / df["sales"].sum() * 100
+    st.metric("Profit Margin", f"{margem:.2f}%")
+
+# GRAFICOS COMERCIAIS
+st.divider()
+st.subheader("Commercial Analysis")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    vendas_categoria = (
+        df.groupby("category", as_index=False)["sales"]
+        .sum()
+        .sort_values("sales", ascending=False)
     )
+
+    fig_categoria = px.bar(
+        vendas_categoria,
+        x="category",
+        y="sales",
+        title="Sales by Category",
+        labels={
+            "category": "Category",
+            "sales": "Sales (USD)"
+        },
+        text_auto=".2s"
+    )
+
+    st.plotly_chart(fig_categoria, use_container_width=True)
+
+with col2:
+    vendas_regiao = (
+        df.groupby("region", as_index=False)["sales"]
+        .sum()
+        .sort_values("sales", ascending=False)
+    )
+
+    fig_regiao = px.pie(
+        vendas_regiao,
+        names="region",
+        values="sales",
+        title="Sales Distribution by Region",
+        hole=0.45
+    )
+
+    st.plotly_chart(fig_regiao, use_container_width=True)
+
+# ANALISE DE RENTABILIDADE
+st.divider()
+st.subheader("Profitability Analysis")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    lucro_categoria = (
+        df.groupby("category", as_index=False)["profit"]
+        .sum()
+        .sort_values("profit", ascending=False)
+    )
+
+    fig_lucro = px.bar(
+        lucro_categoria,
+        x="category",
+        y="profit",
+        title="Profit by Category",
+        labels={
+            "category": "Category",
+            "profit": "Profit (USD)"
+        },
+        text_auto=".2s"
+    )
+
+    st.plotly_chart(fig_lucro, use_container_width=True)
+
+with col2:
+    vendas_tempo = (
+        df.dropna(subset=["order_date"])
+        .assign(year=lambda x: x["order_date"].dt.year)
+        .groupby("year", as_index=False)["sales"]
+        .sum()
+    )
+
+    fig_tempo = px.line(
+        vendas_tempo,
+        x="year",
+        y="sales",
+        markers=True,
+        title="Sales Evolution by Year",
+        labels={
+            "year": "Year",
+            "sales": "Sales (USD)"
+        }
+    )
+
+    st.plotly_chart(fig_tempo, use_container_width=True)
