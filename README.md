@@ -148,4 +148,4 @@ A documentação, as consultas SQL, o relatório Power BI e a aplicação Stream
 
 ---
 
-**Projeto de portfólio — Business Intelligence & Data Analytics**
+**Link do Streamlit** https://sample-superstore-analytics.streamlit.app/
